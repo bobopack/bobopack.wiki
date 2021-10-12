@@ -104,15 +104,14 @@
                 - python decorator와 __qualname_ 이용
 
 ### 8. 구월 둘째주 (9/6 ~ 9/9) 
-#### - 9/10 금요일, 대전 내려오기 연차
+**- 9/10 금요일, 대전 내려오기 연차**
 - 파이썬 오픈소스 linkage toolkit을 이용한 추가 모델 생성
    - Linkage Toolkit 기존 희선님 스크립트 기반으로 파악 (이해하는데 시간이 좀 걸림)
       - +) Python Record Linkage Documents - [Link](https://recordlinkage.readthedocs.io/en/latest/about.html)
    - Linkage Toolkit 이용 스크립트 작성 & 모델 생성
-      - linkage toolkit은 연결하고자 하는 두 db를 pandas로 받아 linking하는데, bsddb db 파일에서 pandas로 정리하는 과정이 필요함
+      - linkage toolkit은 연결하고자 하는 두 db를 pandas로 받아 linking하는데, bsddb db 파일에서 pandas로 정리하는 과정이 필요함 (기존 bsddb2tsv.sh 스크립트 사용 권장)
       - 기존 희선님은 bsddb -> json -> tsv 형식으로 바꿔주는 bsddb2tsv.sh 코드를 이용했는데, 이 쉘파일이 가지고 있는 db 파일에 적용이 안됨 (후에 알고보니 python2의 버전 문제였음)
       - 희선님께 도움 요청 후, 일단은 먼저 기존 사용한 데이터를 받아 툴킷 모델 생성 예정
-
 - 유사도 객체 데모페이지 구현
    - UI 피드백 수정
       - default를 "guess" 대신, "---"으로 바꾸어서 혼동 주지 않기
@@ -123,14 +122,87 @@
 
 ### 9. 구월 셋째주, 넷째주 (9/13 ~ 9/16, 9/24) 
 **- 9/17 금요일, 백신 공가 + 9/20 ~ 9/22 추석 + 9/23 네이버 창립기념일**
-- 휴일이 많아지니 속도가 조금 더뎌짐 (집중 잘 안됨)
-
+- 잡설
+   - 휴일이 많아지니 속도가 조금 더뎌짐 (집중 잘 안됨)
+   - 연휴에 일을 조금 함, 툴킷 결과를 급하게 뽑아냄
+   - 9/23에 출근해서 일하다가 툴킷 관련해서 뒤늦게 희선님한테 질문했는데, 알고보니 창립기념일
+- 유사도 객체 데모페이지 구현
+   - 추후 사용시에 웹데모에서 스크립트를 수정하지 않고도 변경사항을 반영하여 출력할 수 있게 개선
+      - similarity.py 스크립트 내에, func_name_decorater라는 데코레이터를 추가해, calculate_sim 등의 유사도 객체 내에 함수로 점수 산출 후에 get_func_name 을 이용하면 유사도 함수의 이름을 가져올 수 있음
+      - 추가로, 유사도 객체 init에 self.FUNCTION_GROUP 의 dict를 선언해두어서, 인풋의 타입이 속해있는 카테고리 내에서 가능한 다른 함수들에 대해 유사도 값을 계산함
+      - 또한 가능한 계산 결과에 따라 웹 데모 테이블이 인풋의 크기에 반응하여 조정됨
+      - +) 현재는 Soft-TFIDF, Monge-Elkan 두 가지의 함수명만 스크립트에 추가해두었는데, 객체 내에서 함수의 이름(ex. get_soft_tfidf_score)과 self.FUNCTION_GROUP에 함수명을 추가만 해준다면 자동적으로 웹데모에 추가가 가능한 결과를 보여줌
+- linkage toolkit을 이용한 추가 모델 생성
+   - 기존 bsddb2tsv.sh 의 스크립트를 이용하여, bsddb db를 tsv 파일로 formatting
+      - 희선님께 bsddb2tsv.sh 사용 질문드리고, 기존 python2로 작동되던 부분 python3로 수정 완료
+   - record linkage 툴킷 기반 linkage 모델 구현
+      - 기존 희선님 스크립트에서는 (가수명, 앨범 출시일자, 트랙수)의 세 가지 항목을 기준으로 linkage를 적용했는데, 이전에 baseline 모델에서 이용한 칼럼 필터링했던 정보들을 적용해 (앨범명, 트랙들의 제목)의 정보를 추가하여 linkage를 적용
+         - 각 칼럼 별로 리턴하는 score의 단순 합 기준, top1 db를 link 되어있다고 판단
+         - vibe_id + \t + 모델이 예측한 bugs_id 를 기준으로 linkage toolkit 모델의 예측 결과를 tsv 파일로 저장
+         - +) 파이썬 코드로 코드 정리 필요
+   - Record Linkage Toolkit 기반 생성 모델 평가
+      - 이전 baseline 모델에서 적용했던 평가데이터 이용
+      - 약 250개 중 125개의 테스트데이터에 대한 단순 결과는 이전 baseline 모델 결과보다 좋게 나왔지만, 툴킷으로서의 효율이 있는지?
+   - 툴킷 모델 생성 방법에 대한 여러 고민
+      - 기존 3 columns 방식 vs 앨범명, 트랙 제목을 더한 5 columns 방식 중 어떤 것이 높은 성과를 보일지
+      - 다섯가지 메트릭의 결과를 단순히 더한 score를 기준으로 link를 판단하는데, 이것의 의미
+      - -> 기존 희선님이 사용하던, 툴킷 내에 unsupervised 방식을 채택할까?
+      - string 비교 메트릭을 디폴트인 레벤슈타인에서 다른걸 사용할지
+   - +) 파이썬 코드로 코드 정리 필요
 
 ### 10. 구월 다섯째주, 시월 첫째주 (9/27 ~ 10/1)
 **- 9/30 목요일, 졸업앨범 연차**
+- 유사도 객체 데모페이지 구현
+   - 유사도 분석 metric 추가 (기존 분석했던 논문 기반)
+      - python string matching 이라는 모듈을 찾아, 논문에서 나왔던 soft-tfidf, monge-elkan, jaro-winkler의 스트링 비교 함수를 데모에 추가 -> [Module Link](https://anhaidgroup.github.io/py_stringmatching/v0.4.x/index.html)
+   - monge-elkan과 jaro-winkler는 edit distance 기반 메트릭
+   - Soft-tfidf는 tfidf에 edit distance 기반 metric을 더한 hybrid function에 속함
+      - 선언 시에, threshold와 이에 맞는 secondary sim_func을 대입해주어야 함 
+         - +) 인풋 corpus1/ corpus2에서, edit_distance 기반 sim_func을 통해 나온 결과가 threshold를 넘으면, matching 되어 있다고 판단하고 이에 대해 soft-tfidf를 진행함
+            - 인풋을 corpus로 넣어주어야 해서, string을 tokenizing하는 과정이 필요 (whitespace, qgram, delimiter)
+         - +) 조사 논문에서는, jaro-winkler와 threshold 0.9를 사용했지만, 디폴트인 jaro와 threshold 0.5를 사용함
+   - UI 피드백 개선사항 반영
+   - 현재 데모 표현 방식에 대한 확인
+- linkage toolkit을 이용한 추가 모델 생성
+   - 주현님께 새로운 db, alias 데이터와 평가 데이터를 받아, linkage toolkit과 baseline model에서 모델 재생성 & 평가 진행
+      - str 비교 메트릭 default = levenshtein을 이용
+         - [‘jaro’, ‘jarowinkler’, ‘levenshtein’, ‘damerau_levenshtein’, ‘qgram’, ‘cosine’, ‘smith_waterman’, ‘lcs’]
+      - bsddb2tsv.sh를 통해 db에서 tsv로 바뀐 데이터를 alias와 함께 받아, tsv로 모델을 생성하는 toolkit model 생성 파이썬스크립트 정리 
+         - toolkit 내에 unsupervised classifier로 제공하는 k-means classifier 기반 스크립트 정리
+   - Record Linkage Toolkit 기반 생성 모델 평가
+      - 새로운 데이터 : vibe/ bugs 각각 18,391/ 76,247의 db id length | 5,010개 테스트데이터 
+      - toolkit 모델의 k-means classifier에서는 (앨범명, 트랙들 제목)을 추가한 결과와/ 추가하지 않은 결과 모두 동일한 linkage 결과를 보여, 5 columns 기준 한 개의 모델로 정리
+         - +) k-means classifier에서 vibe_id 하나당 bugs_id 여러개를 linkage 진행하는 경우가 있어, 두 가지의 경우로 모델 생성을 나눔
+            (1) Normal : 제일 먼저 link된 bugs_id를 에측값으로 모델에 추가 
+            (2) Adjusted : 여러개의 bugs_id 값을 리스트로 예측값을 넘겨, 리스트에 포함되어 있으면 리스트 인덱스와 함께 예측했다고 판단 
+      - 새로운 데이터 기반, 기존 베이스라인 모델/ 필터링된 베이스라인 모델을 새로 생성하여 새롭게 평가
+         - 모든 모델이 예상보다 너무 높은 결과를 가짐 (우상향임을 감안해도, 유의미하지 않은 차이)
+         - 이 원인에 대한 분석 필요
 
 ### 11. 시월 둘째주 (10/5 ~ 10/8)
 **- 10/4 월요일, 개천절 대체공휴일**
+- 유사도 객체 데모페이지 구현
+   - 피드백 개선사항 최종 수정
+      - 기존 데코레이터가 마지막으로 들린 함수명을 가져오는 대신에, 들린 모든 함수명을 글로벌 리스트에 저장
+         - score를 가져오기 전에, 글로벌 리스트를 초기화(재선언)하는 reset_func_list 함수를 사용해야 함
+      - 함수명을 저장한 글로벌 리스트 기반으로, 데모에 적절한 이름을 띄울 수 있게 세부 스크립트 수정
+   - 이슈에 최종 내용정리 필요
+- 파이썬 오픈소스 linkage toolkit을 이용한 추가 모델 생성
+   - 고잉메리호 예측 데이터를 주현님께 받아 테스트데이터 기반 평가 진행 & 결과 정리
+   - 각 linkage 모델들의 차이가 유의미하지 않은 원인에 대한 분석
+      - 베이스라인 모델의 경우에는, 기존 구현시에는 threshold를 적용했던 것과는 별개로 value가 2개 내지 3개가 겹치는 top1 id들도 link가 잘 이루어짐
+         - 어느정도 평가데이터 자체의 특수성이 존재
+      - 기존 5,010개의 테스트데이터 중, True = 4,947 / False = 63 의 데이터를 가지고 있었음
+         - confusion matrix에서도 확인할 수 있듯, 너무 true 한 데이터가 많아 지표가 true 쪽으로 너무 치우쳐짐
+         - false 데이터의 추가 필요
+      - 80개의 데이터 추가 -> 총 5,090개 데이터에서, True = 4,974 / False = 116
+         - 추가된 데이터가 크지 않고 속하지 않는 경우도 많아, 평가 결과에 큰 변화가 일어나지는 않음
+      - 그렇다면, 아예 기존 데이터를 사용해보는건 어떨지?
+   - 스크립트 github push 필요
+   - 이슈에 최종 내용정리 필요
 
 ### 12. 시월 셋째주 (10/12 ~ 10/15)
 **- 10/11 월요일, 한글날 대체공휴일**
+- 10/13 수요일, 인턴 성과발표회
+- 10/14 목요일, 점심 팀 회식
+- 10/15 금요일, 인턴 마지막날 / 기기 반납 위해 출근..?
