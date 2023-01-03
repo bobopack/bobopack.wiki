@@ -8,9 +8,6 @@
 ```
 > git diff : 변경점 확인
         옵션) --staged / --cached : staging에 올라가있는 파일에 대한 diff 확인
-> git log --graph --online : git의 로그를 그래프로 확인
-        옵션) -p / --patch : 각 commit의 diff 결과를 보여줌 (-n : 최근 n만큼의 결과)
-        옵션) -stat : 각 커밋의 통계 정보를 포함하여 보여줌
 > git add “file_path” : 경로에 있는 파일 stage로 활성화
 > git restore <file_path> : 경로에 있는 파일의 변경점들을 원래 상태로 복구 (git status의 변경점 복구와 무시, 수정내역 전부 사라짐)
 > git restore --staged <file> : stage에 올라간 파일을 다시 local로 비활성화
@@ -32,6 +29,9 @@
 		>> git diff “branch_name” origin/master 로 확인 가능
 	+) git merge "branch_name" : 해당하는 브랜치를 기준으로, 현재 진행하는 브랜치에 변경사항(다른점)을 업데이트 함
 		>> git merge origin/master 와 같이 remote git의 master로부터 현재 작업을 진행하고 있는 브랜치에 반영할 수 있음
+> git log --graph --online : git의 로그를 그래프로 확인
+        옵션) -p / --patch : 각 commit의 diff 결과를 보여줌 (-n : 최근 n만큼의 결과)
+        옵션) -stat : 각 커밋의 통계 정보를 포함하여 보여줌
 > git checkout : 의 기능이 switch / restore로 분화됨.
 > git switch -c <branch> <commit> : commit을 지정해주지 않으면 HEAD를 사용함.
 	+) <commit>의 HEAD는, HEAD뒤에 붙이는 ^개수에 따라 origin/master HEAD의 전 커밋,
