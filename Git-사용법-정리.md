@@ -3,6 +3,8 @@
 ### <구조>
 ```
 [Local] -(add)- [Stage] -(commit)- [Origin(repo)]
+
+HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 hash 값)
 ```
 ### <수정사항 관련>
 ```
@@ -37,6 +39,20 @@
 	+) <commit>의 HEAD는, HEAD뒤에 붙이는 ^개수에 따라 origin/master HEAD의 전 커밋,
                              ~n와 같이 n의 크기에 따라 origin/master HEAD의 전 커밋을 지칭한다.
 ```
+### <머지 컨플릭 해결>
+```
+> git pull --rebase origin master
+```
+### <변경사항 중간 저장>
+```
+> git stash : 현재 branch의 변경사항 저장
+> git stash list : 저장한 stash 목록들 확인
+> git stash apply <stash name> : 저장했던 stash 내용을 불러온다
+	옵션) --index : index 옵션을 추가해주어야 staged 상태도 불러올 수 있음
+> git stash drop <stash name> : 저장했던 stash 내용을 지움
+> git stash pop = apply + drop
+> git stash show -p | git apply -R : 가장 최근의 git stash 되돌리기
+```
 ### <서브>
 ```
 > git rm --cached “file_path” : local의 파일은 그대로 두고, stage의 파일을 삭제
@@ -60,4 +76,5 @@
 ### <참고 자료>
 - 책 : pro git
 - 링크 : [git을 공부하자](https://gist.github.com/timetobye/79b6c0bf3ecb9c6383a3f9c941510f9b#%ED%8C%8C%EC%9D%BC-%EC%83%81%ED%83%9C%EB%A5%BC-unstage%EB%A1%9C-%EB%B3%80%EA%B2%BD%ED%95%98%EA%B8%B0)
-- 링크 : [git checkout] (https://blog.outsider.ne.kr/1505)
+- 링크 : [git checkout](https://blog.outsider.ne.kr/1505)
+- 링크 : [git conflict](https://velog.io/@ha0kim/GIT-conflict-%EC%8B%9C-%ED%95%B4%EA%B2%B0%ED%95%98%EB%8A%94-%EB%B0%A9%EB%B2%95)
