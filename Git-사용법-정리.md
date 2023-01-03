@@ -10,6 +10,7 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 ```
 > git diff : 변경점 확인
         옵션) --staged / --cached : staging에 올라가있는 파일에 대한 diff 확인
+        +) git diff A B : AtoB의 상태를 나타냄 (git diff origin/master HEAD와 같이 사용 가능)
 > git add “file_path” : 경로에 있는 파일 stage로 활성화
 > git restore <file_path> : 경로에 있는 파일의 변경점들을 원래 상태로 복구 (git status의 변경점 복구와 무시, 수정내역 전부 사라짐)
 > git restore --staged <file> : stage에 올라간 파일을 다시 local로 비활성화
@@ -18,6 +19,7 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
         옵션) --amend : 이전에 커밋이 이미 올라가있는데 추가 수정사항을 커밋할 때, 
              amend 옵션을 적용하면 이전 커밋까지 포함하는 커밋 생성 (이전 커밋 무시됨)
 > git push origin “branch_name” : origin branch에 변경사항 동기화
+        옵션) -u / --set-upstream : local branch를 처음 origin으로 push할 때 origin branch와 연결하여 사용하는 옵션
 > git switch “branch_name” : 브랜치 변경
 	옵션) -c “branch_name” : 새 브랜치 생성과 변경
         옵션) - : 가장 최근 브랜치로 이동함.
@@ -41,7 +43,29 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 ```
 ### <머지 컨플릭 해결>
 ```
-> git pull --rebase origin master
+(1) git pull --rebase origin master : origin master를 기준으로 branch의 분기 시작점을 업데이트해준다 (merge commit을 만들지 않고 merge함)
+	+) 충돌이 발생할 경우, git add / rm으로 수정해준 다음, git rebase --continue를 적용한다 
+(2) git push -f / --force origin : origin branch에 rebase한 local branch 저장사항을 force-push한다
+	옵션) --force-with-lease origin : force시 충돌이 나는 경우에 대해서 push하지 않는다
+        +) force push는 정말 위험하므로 혼자 해결하고 있는 branch일 경우에만 사용
+```
+### <커밋 리버트>
+```
+> 머지 커밋 리버트
+  (1) git log --oneline --graph : 를 이용해 취소하고자 하는 merge 변경사항의 commit hash 값을 가져옴.
+	+) git show <commit hash> : 로 해당 merge commit을 구성하는 두 커밋의 상세정보 확인
+  (2) git revert -m 1 <commit hash> --no-edit : 해당 merge commit의 전체 branch 변경사항을 되돌림. 
+	옵션) 1: master merge / 2: branch (2는 충돌이 일어나 적용 안 됨)
+        옵션) --no-edit : commit msg 추가 수정하지 않음
+  (3) git show : 로 변경사항 확인 (바로 commit에 올라가 있어 push origin 하면 됨)
+
+> 부분 커밋 리버트
+  (1) git log --oneline --graph : 를 이용해 취소하고자 하는 변경사항의 commit hash 값을 가져옴.
+  (2) git revert <commit hash> --no-edit : 해당 commit의 변경사항을 되돌림.
+  (3) git show : 로 변경사항 확인 (바로 commit에 올라가 있어 push origin 하면 됨)
+
+> HEAD : master 기준의 가장 마지막 merge commit
+	+) HEAD~2 / HEAD^^ : master 기준 2개만큼 전의 merge commit
 ```
 ### <변경사항 중간 저장>
 ```
@@ -55,6 +79,7 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 ```
 ### <서브>
 ```
+> git show : 현재 commit 사항 diff와 함께 모두 출력
 > git rm --cached “file_path” : local의 파일은 그대로 두고, stage의 파일을 삭제
 	+) 깃에서 받은 파일의 파일명을 변경 : 새로 변경한 파일의 이름을 add한 후 stage에서 removed 처리되어 있는 기존 이름의 파일을 지워, 
                                       파일명만 바뀐 채로 커밋할 수 있음
@@ -64,10 +89,11 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 ### <리모트>
 ```
 > git remote -v : 리모트 저장소 확인 (url 포함)
+> git remote show <단축 이름> : 리모트 저장소에 있는 branch들을 모두 보여줌 (단축이름=origin)
 > git remote add <단축 이름> <url> : 리모트 저장소를 단축 이름과 함께 추가
 	+) git remote rename <이전 이름> <바꾸는 이름> : 리모트 저장소의 단축 이름을 수정
 	+) git remote remove <단축 이름> : 추가한 리모트 저장소를 삭제함
-> git fetch <단축 이름> : 리모트에 추가된 단축 이름을 기준으로, 리모트 저장소에서 데이터를 가져올 수 있음
+> git fetch <단축 이름> : 리모트에 추가된 단축 이름을 기준으로, 리모트 저장소에서 데이터를 가져올 수 있음 (default=origin)
 
 ```
 
