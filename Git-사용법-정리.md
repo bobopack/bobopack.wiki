@@ -41,6 +41,9 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 	+) <commit>의 HEAD는, HEAD뒤에 붙이는 ^개수에 따라 origin/master HEAD의 전 커밋,
                              ~n와 같이 n의 크기에 따라 origin/master HEAD의 전 커밋을 지칭한다.
 ```
+
+# 특정 문제상황 해결
+
 ### <머지 컨플릭 해결>
 ```
 (1) git pull --rebase origin master : origin master를 기준으로 branch의 분기 시작점을 업데이트해준다 (merge commit을 만들지 않고 merge함)
@@ -77,6 +80,9 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 > git stash pop = apply + drop
 > git stash show -p | git apply -R : 가장 최근의 git stash 되돌리기
 ```
+
+# 추가 이용 부분
+
 ### <서브>
 ```
 > git show : 현재 commit 사항 diff와 함께 모두 출력
