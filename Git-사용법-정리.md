@@ -33,7 +33,7 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 		>> git diff “branch_name” origin/master 로 확인 가능
 	+) git merge "branch_name" : 해당하는 브랜치를 기준으로, 현재 진행하는 브랜치에 변경사항(다른점)을 업데이트 함
 		>> git merge origin/master 와 같이 remote git의 master로부터 현재 작업을 진행하고 있는 브랜치에 반영할 수 있음
-> git log --graph --online : git의 로그를 그래프로 확인
+> git log --graph --oneline : git의 로그를 그래프로 확인
         옵션) -p / --patch : 각 commit의 diff 결과를 보여줌 (-n : 최근 n만큼의 결과)
         옵션) -stat : 각 커밋의 통계 정보를 포함하여 보여줌
 > git checkout : 의 기능이 switch / restore로 분화됨.
