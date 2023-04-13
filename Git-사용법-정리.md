@@ -52,6 +52,16 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
 	옵션) --force-with-lease origin : force시 충돌이 나는 경우에 대해서 push하지 않는다
         +) force push는 정말 위험하므로 혼자 해결하고 있는 branch일 경우에만 사용
 ```
+### <커밋 리셋>
+```
+> 이미 커밋한 내용을 취소하고 싶을 때 (로컬 마스터에서 커밋을 올렸을 경우)
+  (1) git reset <commit hash> : 해당 commit을 비활성화시킴 (옵션 필수)
+	옵션) --staged: commit을 취소하지만, stage의 상태는 저장하지 못하고 unstaged로 옮김
+        옵션) --soft: commit을 취소하고 stage의 상태 또한 유지함
+
+> HEAD : master 기준의 가장 마지막 merge commit
+	+) HEAD~2 / HEAD^^ : master 기준 2개만큼 전의 merge commit
+```
 ### <커밋 리버트>
 ```
 > 머지 커밋 리버트
@@ -67,7 +77,7 @@ HEAD : 현재 branch가 보고 있는 가장 최신의 commit (최신 commit의 
   (2) git revert <commit hash> --no-edit : 해당 commit의 변경사항을 되돌림.
   (3) git show : 로 변경사항 확인 (바로 commit에 올라가 있어 push origin 하면 됨)
 
-> HEAD : master 기준의 가장 마지막 merge commit
+> (리셋과 동일!) HEAD : master 기준의 가장 마지막 merge commit
 	+) HEAD~2 / HEAD^^ : master 기준 2개만큼 전의 merge commit
 ```
 ### <변경사항 중간 저장>
